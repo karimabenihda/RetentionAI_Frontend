@@ -23,27 +23,31 @@ function page() {
   const router = useRouter()
   
 
-  const handleLogin = async (values) => {
-    try {
-      await axios.post(
-        'http://127.0.0.1:8000/login',
-        {
-          username: values.username,
-          password: values.password
-        },
-        { headers: { "Content-Type": "application/json" } ,withCredentials: true}
-      )
+const handleLogin = async (values) => {
+  try {
+    const response = await axios.post(
+      'http://127.0.0.1:8000/login',
+      {
+        username: values.username,
+        password: values.password
+      },
+      { headers: { "Content-Type": "application/json" } , withCredentials: true }
+    );
+ 
+    const token = response.data.accesstoken; 
+    localStorage.setItem("token", token);
 
-      toast.success("Connexion réussie")
+    toast.success("Connexion réussie");
 
-      setTimeout(() => {
-        router.push('/retention')
-      }, 600)
+    setTimeout(() => {
+      router.push('/retention');
+    }, 600);
 
-    } catch (error) {
-      toast.error('Identifiants invalides ou erreur du serveur')
-    }
+  } catch (error) {
+    toast.error('Identifiants invalides ou erreur du serveur');
   }
+}
+
 
   return (
    <div className="bg-zinc-50 min-h-screen">

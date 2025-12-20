@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
+import { useRouter } from "next/navigation";
 
 export default function RetentionForm() {
   const [step, setStep] = useState(1);
@@ -10,7 +11,9 @@ export default function RetentionForm() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [plan, setPlan] = useState([]);
   const [lastPayload, setLastPayload] = useState(null);
-
+  
+  const router=useRouter()
+  
   const initialValues = {
     Age: "",
     BusinessTravel: "",
@@ -57,9 +60,17 @@ export default function RetentionForm() {
     YearsWithCurrManager: Yup.number().required(),
   });
 
+useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      router.push("/auth/login"); // redirige si non connecté
+    }
+  }, [router]);
+  
   // ------------------- PREDICTION -------------------
   const handle_predict = async (values) => {
     try {
+      const token = localStorage.getItem("token");
       const payload = {
         ...values,
         Age: parseInt(values.Age),
@@ -84,7 +95,12 @@ export default function RetentionForm() {
       const response = await axios.post(
         "http://127.0.0.1:8000/predict",
         payload,
-        { headers: { "Content-Type": "application/json" } }
+        { headers: { "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+         },
+            //  body: JSON.stringify(token)
+ 
+        }
       );
 
       setResult({
@@ -132,6 +148,7 @@ export default function RetentionForm() {
 //     setIsModalOpen(true);
 //   }
 // };
+
 const goToRetentionPlan = async () => {
   try {
     if (!lastPayload) return;

@@ -1,36 +1,125 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Frontend RetentionAI – Next.js
 
-## Getting Started
+## 🎯 Objectif
 
-First, run the development server:
+Le frontend **RetentionAI** est une application web développée avec **Next.js (App Router)** permettant aux utilisateurs RH de :
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+* 🔐 Se connecter / s’authentifier
+* 🧑‍💼 Saisir un profil employé
+* 📊 Obtenir un risque de départ (attrition)
+* 🤖 Visualiser automatiquement un plan de rétention personnalisé
+
+Il consomme l’API sécurisée FastAPI exposée par le backend RetentionAI.
+
+---
+
+## 🧱 Architecture du projet
+
+```
+Frontend_RetentionAI_Nextjs/
+├── public/
+│   └── images/
+│       ├── hero-illustration.jpg
+│       └── logo.png
+│
+├── src/
+│   └── app/
+│       ├── auth/
+│       │   ├── login/
+│       │   │   └── page.js
+│       │   └── register/
+│       │       └── page.js
+│       │
+│       ├── retention/
+│       │   └── page.js
+│       │
+│       ├── globals.css
+│       ├── layout.js
+│       └── page.js
+│
+├── package.json
+├── next.config.mjs
+└── postcss.config.mjs
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## 🧭 Parcours utilisateur
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1️⃣ Authentification
 
-## Learn More
+* Page `/auth/login`
+* Page `/auth/register`
+* Envoi des identifiants au backend (`POST /login`)
+* Réception du token JWT (cookie HttpOnly ou localStorage)
 
-To learn more about Next.js, take a look at the following resources:
+### 2️⃣ Accès sécurisé
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+* La page `/retention` est **protégée**
+* Redirection automatique vers `/auth/login` si non authentifié
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3️⃣ Analyse RH
 
-## Deploy on Vercel
+* Saisie des informations employé
+* Appel à l’API `/predict`
+* Affichage du :
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+  * Risque de départ
+  * Probabilité
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 4️⃣ Plan de rétention
+
+* Si risque élevé → appel à `/generate-retention-plan`
+* Affichage dynamique des recommandations RH
+
+---
+
+## 🔐 Sécurité
+
+* Authentification JWT
+* Token stocké :
+
+  * soit en **cookie HttpOnly** (recommandé)
+  * soit en **localStorage** (mode test)
+* Envoi automatique du token via Axios (`Authorization: Bearer <token>`)
+
+---
+
+## ⚙️ Technologies utilisées
+
+* **Next.js 13+ (App Router)**
+* **React**
+* **Axios**
+* **Tailwind CSS**
+* **JWT Authentication**
+
+---
+
+## 🚀 Lancer le projet
+
+```bash
+npm install
+npm run dev
+```
+
+Application disponible sur :
+
+```
+http://localhost:3000
+```
+
+---
+
+## 📌 Bonnes pratiques
+
+* Séparation claire des routes publiques / privées
+* Gestion centralisée des appels API
+* UX simple orientée métier RH
+
+---
+
+## 📈 Évolutions possibles
+
+* Middleware Next.js pour la protection des routes
+* Dashboard RH avec statistiques
+* Gestion des rôles (Admin / RH)
